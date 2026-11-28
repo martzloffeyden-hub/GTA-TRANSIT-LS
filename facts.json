@@ -1,0 +1,189 @@
+{
+ "name": "Transit LS",
+ "repo": "GTA-TRANSIT-LS",
+ "assembly": "TransitLS",
+ "category": "city",
+ "tagline": "Drive or ride LS Transit and Dashound buses between the 49 shelters the game places",
+ "summary": "Get into a bus, start a shift on one of four city lines or the Dashound coach, and stop beside real bus shelters, open the doors, let riders off and on and leave on time to earn an hourly wage. Or walk to a shelter, wait, and a real bus with an AI driver comes to pick you up.",
+ "highlights": [
+  "Network read from the game's own map files: 49 shelters plus the LS Transit depot yard, nothing invented",
+  "Driver mode: shelter on the right, door level with it, parallel to the curb, in the served direction",
+  "Timetable with US on-time window (1 min early to 5 min late), recovery time at the terminus, missed-stop detection",
+  "Ride comfort from smoothed acceleration, speed limits by street type, door faults, accidents; pay per game hour with a clean-shift bonus",
+  "Rider mode: wait at a shelter, a real bus spawns out of sight and drives to you, fare charged when seated, ring for your stop",
+  "Dashound intercity coach line from the depot to Paleto Bay, with its own fare and headway"
+ ],
+ "how_it_works": "TransitRules.cs holds the game-free rules (stop geometry, timetable, punctuality, demand, fares, pay, comfort, career file) and is compiled both into the DLL and into the console tests. TransitScript.cs dispatches each tick to the driver state machine (Duty.cs), the rider flow (Ride.cs) or an idle prompt. The network comes from tools/extract_stops.py, which reads ymap entities (prop_busstop_02/04/05, prop_bus_stop_sign) and bus car generators from the game archives through PyMateria; tools/plan_lines.py orders each line with Held-Karp, and tools/gen_network.py writes src/NetworkData.cs from data/network.json. On the ground, the road node next to a shelter gives the street direction and the served way keeps the shelter on the bus's right; before road nodes stream in, the shelter's own heading is used. Rider-mode buses are created on a road node 200-420 m back along the line and sent with TASK_VEHICLE_DRIVE_TO_COORD_LONGRANGE.",
+ "controls": [
+  {
+   "keys": "L (configurable)",
+   "action": "Driver: open/close the doors. On foot at a shelter: wait for the bus. Rider: board, then ring for the next stop."
+  },
+  {
+   "keys": "Ctrl+Alt+L (configurable)",
+   "action": "In a bus: start a shift on a line, press again to change line before the first stop, press twice to end the shift. While waiting: change line or stop waiting. Otherwise: show career summary."
+  }
+ ],
+ "requirements": [
+  {
+   "name": "ScriptHookV",
+   "version": "current build for GTA V Legacy",
+   "required": true
+  },
+  {
+   "name": "ScriptHookVDotNet 3",
+   "version": "3.7.0 nightly (built against nightly.188)",
+   "required": true
+  }
+ ],
+ "config": [
+  {
+   "section": "General",
+   "key": "Enabled",
+   "default": "true",
+   "description": "Master switch for the mod."
+  },
+  {
+   "section": "General",
+   "key": "RequireCorrectSide",
+   "default": "true",
+   "description": "true: the shelter must be on the bus's right and the bus going the served way; false: being stopped near the shelter is enough."
+  },
+  {
+   "section": "General",
+   "key": "Hud",
+   "default": "true",
+   "description": "Show the information panel on the right of the screen."
+  },
+  {
+   "section": "Keys",
+   "key": "Action",
+   "default": "L",
+   "description": "Single key (no modifiers) for doors, waiting/boarding and the stop bell."
+  },
+  {
+   "section": "Keys",
+   "key": "Menu",
+   "default": "Control+Alt+L",
+   "description": "Key combination to start or end a shift, change line, or stop waiting."
+  },
+  {
+   "section": "Pay",
+   "key": "HourlyWage",
+   "default": "27.50",
+   "description": "Driver wage in dollars per game hour on duty (clamped 0 to 1000)."
+  },
+  {
+   "section": "Fares",
+   "key": "Urban",
+   "default": "1.75",
+   "description": "City bus fare; charged rounded to whole dollars."
+  },
+  {
+   "section": "Fares",
+   "key": "Coach",
+   "default": "18.50",
+   "description": "Dashound coach fare; charged rounded to whole dollars."
+  },
+  {
+   "section": "Passengers",
+   "key": "MaxWaitingPerStop",
+   "default": "5",
+   "description": "Most riders created at a stop (capped at 8)."
+  },
+  {
+   "section": "Passengers",
+   "key": "MaxOnBoard",
+   "default": "12",
+   "description": "Most riders created on board (capped at 15)."
+  },
+  {
+   "section": "Map",
+   "key": "StopBlipsOnFoot",
+   "default": "true",
+   "description": "Show shelter icons within 350 m when on foot."
+  },
+  {
+   "section": "Map",
+   "key": "DepotBlip",
+   "default": "true",
+   "description": "Show the LS Transit depot icon."
+  },
+  {
+   "section": "Vehicles",
+   "key": "Models",
+   "default": "bus,coach,airbus,rentalbus,tourbus",
+   "description": "Vehicle models that can run a line."
+  }
+ ],
+ "bus": {
+  "publishes": [
+   {
+    "key": "TransitLS.OnDuty",
+    "type": "bool",
+    "meaning": "True while the player is on a driving shift, false otherwise (also on shutdown)."
+   }
+  ],
+  "reads": []
+ },
+ "tests": {
+  "count": 239,
+  "bench": "tests/TransitTests.cs",
+  "what": "Network integrity (49 shelters, depot, valid lines), geometry and shelter sides, stop-fit cases, timetable and punctuality, road limits, demand and headways, fares and pay, ride comfort events, career file round trip and corruption fallback. Rules only: in-game behaviour is not covered."
+ },
+ "stats": {
+  "cs_lines": 2254,
+  "source_files": 6
+ },
+ "status": {
+  "level": "loaded",
+  "evidence": "scripts\\TransitLS.log has 11 lines: 3 INIT entries, one driven shift on line 1 (5 stops served, all on time, 1 rider boarded, pay 159 dollars, ended by the player) and 6 shelter geometry diagnostics; no errors. Career file shows 1 shift and 4.9 km. No rider-mode (RIDE) entries. The log carries clock times only, no dates; project files are dated 2026-11-22/23."
+ },
+ "compat": {
+  "legacy": "supported",
+  "enhanced_compile": "fails: GTA.Blip.Create, GTA.Ped.Create, GTA.Ped.CreateRandom, GTA.Vehicle.Create",
+  "enhanced_runtime": "untested"
+ },
+ "player_safety": "No hazards: the mod never damages the player. Faults (late, speeding, rough driving, door faults) only lower the score and the pay; nothing is blocked. Riders are spawned as peds and released at the end of the shift or ride.",
+ "limitations": [
+  "In-game behaviour is backed by one driven shift in the log; rider mode has no logged field test",
+  "Several of the 49 shelters sit within a few metres of each other, and 15 are on no line (lines 1-4 cover 34 shelters)",
+  "Shelter side before road nodes stream in comes from the shelter heading and can be wrong on unusual roads",
+  "Rider-mode buses use the AI road network and can get stuck in traffic",
+  "Does not compile against SHVDN Enhanced because of four static Create methods"
+ ],
+ "roadmap": [
+  "Field-test rider mode and record its results",
+  "Add more lines using the shelters that are on no line",
+  "Port Blip, Ped and Vehicle creation to a form that also compiles on SHVDN Enhanced"
+ ],
+ "history": [
+  {
+   "date": "2026-11-22",
+   "event": "Shelters and bus car generators extracted from the game's ymap files; four city lines ordered and generated into NetworkData.cs."
+  },
+  {
+   "date": "2026-11-22",
+   "event": "Transit LS 1.0 built with 239 passing rule checks and zero compiler warnings."
+  },
+  {
+   "date": "2026-11-23",
+   "event": "First driven shift on line 1 logged, with shelter geometry diagnostics."
+  }
+ ],
+ "human_contributions": [
+  "The project owner asked for a transit mod built on the shelters the game itself places on the map, so every stop has a real prop",
+  "The rules follow US transit practice chosen for the project: doors and shelters on the right, on-time window of 1 min early to 5 min late, 55 mph bus limit, LA Metro style fares",
+  "Consequences instead of blocks: the player can drive however they like and only the score and pay change",
+  "Passenger and ped caps (8 waiting, 15 on board) set with the owner's mid-range laptop in mind (Iris Xe)",
+  "Speed limits reuse the HumanTrafficAI classification so the limit the owner sees on screen matches"
+ ],
+ "source_matched": "SRC TransitLS.dll (SHA-256 5567253B0D9AD69FDD43598059A15985EA21F3725CF756B3E53C2B534B411818) is byte-identical to the copy in the GTA profiles Desactives scripts folder; the game scripts folder holds only the INI, log and career file. SRC src/*.cs are the only sources, and BUILD_REPORT.txt records the same hash. The staging build gives a different hash because the build flags differ.",
+ "excluded": [
+  "TransitLS.dll, TransitTests.exe and the old BUILD_REPORT: build products",
+  "INSTALL.ps1, ROLLBACK.ps1, BUILD_AND_TEST.ps1: hard-coded private paths and profile hooks, replaced by the template scripts",
+  "data/extract_log.txt: log containing local folder paths; the tool regenerates it",
+  "tools/probe_ymap.py, probe_meta.py, probe_scan.py, probe_scenario.py: one-off research probes with local paths, not needed to reproduce the network",
+  "The PyMateria library itself (not ours); extract_stops.py holds no keys or key material and takes the game folder as an argument"
+ ]
+}

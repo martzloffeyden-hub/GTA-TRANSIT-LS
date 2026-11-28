@@ -1,0 +1,24 @@
+Transit LS 1.0.0 - install
+
+Drive or ride LS Transit and Dashound buses between the 49 shelters the game places
+
+REQUIREMENTS (GTA V Legacy, story mode)
+  - ScriptHookV current build for GTA V Legacy
+  - ScriptHookVDotNet 3 3.7.0 nightly (built against nightly.188)
+
+INSTALL
+  1. Right-click the zip > Properties > Unblock, then extract it.
+  2. Copy the "scripts" folder into your GTA V folder (next to GTA5.exe). It adds:
+     scripts/TransitLS.dll
+     scripts/TransitLS.ini
+  3. Start story mode.
+
+CONTROLS
+  L (configurable)       Driver: open/close the doors. On foot at a shelter: wait for the bus. Rider: board, then ring for the next stop.
+  Ctrl+Alt+L (configurable) In a bus: start a shift on a line, press again to change line before the first stop, press twice to end the shift. While waiting: change line or stop waiting. Otherwise: show career summary.
+
+UNINSTALL
+  Delete the files above (plus the .log / state files the mod created next to them).
+
+Never use script mods in GTA Online.
+Docs, source and bug reports: https://github.com/martzloffeyden-hub/GTA-TRANSIT-LS
